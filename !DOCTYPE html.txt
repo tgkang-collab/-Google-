@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대화형 공유 드라이브 가이드라인</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+    <!-- Chosen Palette: Professional Blue & Neutral Grays -->
+    <!-- Application Structure Plan: The application is structured into four thematic sections (The Why, Efficiency, Security, The Future) navigated by a top bar. This non-linear structure allows users, especially executives, to quickly access the sections most relevant to them. The core of the application is the interactive security simulation, which visually demonstrates the complex permission inheritance and exception rules, making the abstract concept tangible and memorable. This user-centric design prioritizes understanding and engagement over simply replicating the report's linear format. -->
+    <!-- Visualization & Content Choices: 1. Report Info: Folder/File Naming Rules. Goal: Demonstrate. Viz/Method: Interactive filename builder (HTML inputs, JS). Justification: Makes abstract rules concrete. 2. Report Info: Permission Hierarchy. Goal: Visualize complex rules. Viz/Method: Interactive folder diagram (HTML/CSS/JS). Interaction: User clicks roles, diagram updates to show access levels. Justification: Transforms the report's key "dam" analogy into a direct, memorable experience. 3. Report Info: Action Plan. Goal: Inform. Viz/Method: CSS-based timeline. Justification: More scannable than text. All visuals are built with HTML/CSS/JS, no chart libraries needed. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .nav-button.active {
+            background-color: #1d4ed8;
+            color: white;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .folder {
+            transition: all 0.3s ease-in-out;
+        }
+        .folder-accessible {
+            background-color: #e0f2fe;
+            border-left-color: #3b82f6;
+        }
+        .folder-contributor {
+             background-color: #dcfce7;
+             border-left-color: #22c55e;
+        }
+        .folder-restricted {
+            background-color: #fee2e2;
+            border-left-color: #ef4444;
+            opacity: 0.8;
+        }
+        .folder-icon::before {
+            content: '📁';
+            margin-right: 0.5rem;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">업무 효율화를 위한 Google 공유 드라이브</h1>
+            <p class="mt-2 text-lg text-gray-600">표준 가이드라인 및 보안 강화 방안</p>
+        </header>
+
+        <nav class="bg-white rounded-lg shadow-md p-2 mb-8 flex justify-center space-x-1 md:space-x-2">
+            <button data-target="intro" class="nav-button active flex-1 md:flex-none text-sm md:text-base px-4 py-2 rounded-md font-semibold text-gray-700 hover:bg-blue-100 transition">왜 필요한가?</button>
+            <button data-target="efficiency" class="nav-button flex-1 md:flex-none text-sm md:text-base px-4 py-2 rounded-md font-semibold text-gray-700 hover:bg-blue-100 transition">효율성 원칙</button>
+            <button data-target="security" class="nav-button flex-1 md:flex-none text-sm md:text-base px-4 py-2 rounded-md font-semibold text-gray-700 hover:bg-blue-100 transition">보안 원칙</button>
+            <button data-target="plan" class="nav-button flex-1 md:flex-none text-sm md:text-base px-4 py-2 rounded-md font-semibold text-gray-700 hover:bg-blue-100 transition">실행 계획</button>
+        </nav>
+
+        <main id="main-content">
+            <!-- Section 1: Introduction -->
+            <section id="intro" class="content-section active fade-in">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-700 mb-4">가이드라인 도입의 필요성</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        본 가이드라인은 전사 Google 공유 드라이브 사용의 기준을 제시하여, 흩어져 있는 정보 자산을 체계적으로 관리하고 협업의 효율을 높이는 것을 목표로 합니다. 명확한 규칙의 부재는 불필요한 자료 검색 시간을 유발하고, 잠재적인 보안 위협에 노출될 수 있습니다. 표준화된 운영 방안을 통해 이러한 문제를 해결하고, 조직의 생산성을 한 단계 끌어올릴 수 있습니다.
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500">
+                            <h3 class="font-bold text-xl mb-2 text-gray-800">효율성 강화</h3>
+                            <p class="text-gray-600">"누구나 쉽게 찾고, 바로 사용하게 하라."<br>일관된 규칙으로 정보 접근 시간을 최소화하고 원활한 협업 환경을 구축합니다.</p>
+                        </div>
+                        <div class="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
+                            <h3 class="font-bold text-xl mb-2 text-gray-800">보안 강화</h3>
+                            <p class="text-gray-600">"꼭 필요한 사람에게, 필요한 만큼만."<br>최소 권한 원칙을 적용하여 정보 유출 및 데이터 손실 위험을 원천적으로 방지합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Efficiency -->
+            <section id="efficiency" class="content-section fade-in">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-700 mb-6">효율성 원칙: 체계적인 정리와 명명 규칙</h2>
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        효율적인 파일 관리의 시작은 논리적인 폴더 구조와 통일된 명명 규칙에서 비롯됩니다. 모든 구성원이 동일한 규칙을 따르면, 파일을 어디에 저장하고 어떻게 찾아야 할지 고민하는 시간이 사라집니다. 아래 예시를 통해 표준 규칙을 직접 체험해 보세요.
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3">1. 표준 폴더 구조</h3>
+                            <p class="text-gray-600 mb-4">숫자 접두사를 사용하여 업무 흐름에 따라 폴더를 정렬합니다. 이는 폴더의 논리적 순서를 유지하고 가독성을 높입니다.</p>
+                            <div class="bg-gray-100 p-4 rounded-lg text-sm text-gray-800">
+                                <p class="font-semibold folder-icon">[프로젝트] 2025 퀀텀 런칭</p>
+                                <ul class="ml-6 border-l-2 border-gray-300 pl-4 space-y-1 mt-2">
+                                    <li class="folder-icon">00_회의 및 커뮤니케이션</li>
+                                    <li class="folder-icon">01_기획 및 리서치</li>
+                                    <li class="folder-icon">02_디자인 및 콘텐츠</li>
+                                    <li class="folder-icon">03_개발</li>
+                                    <li class="folder-icon">04_영업 및 마케팅</li>
+                                    <li class="font-semibold text-red-600 folder-icon">05_계약 및 예산 (※접근제한)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3">2. 파일명 규칙 체험</h3>
+                            <p class="text-gray-600 mb-4">아래 항목을 입력하여 표준 파일명이 어떻게 생성되는지 확인해 보세요.</p>
+                            <div class="space-y-3">
+                                <div>
+                                    <label for="doc-type" class="font-medium text-gray-700">문서 종류</label>
+                                    <input type="text" id="doc-type" value="기획서" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="doc-title" class="font-medium text-gray-700">제목</label>
+                                    <input type="text" id="doc-title" value="신제품런칭" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="doc-version" class="font-medium text-gray-700">버전</label>
+                                    <input type="text" id="doc-version" value="v1.2" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+                            <p class="mt-4 font-semibold text-gray-800">생성된 파일명:</p>
+                            <p id="generated-filename" class="mt-1 text-blue-600 bg-blue-50 p-3 rounded-md font-mono break-all"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Security -->
+            <section id="security" class="content-section fade-in">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-700 mb-6">보안 원칙: 역할 기반 접근 제어 시뮬레이션</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        강력한 보안의 핵심은 '최소 권한의 원칙'입니다. 즉, 모든 사용자에게 필요한 만큼의 권한만 부여하는 것입니다. 공유 드라이브에서는 드라이브 전체 권한과 별개로, 특정 하위 폴더의 접근을 제한하는 강력한 기능을 제공합니다.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        아래에서 역할을 선택하여, 각 역할이 폴더 구조에 어떻게 접근할 수 있는지 시각적으로 확인해 보세요.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2 mb-8">
+                        <button data-role="manager" class="role-selector bg-blue-600 text-white px-4 py-2 rounded-full font-semibold shadow-md">프로젝트 관리자</button>
+                        <button data-role="content_manager" class="role-selector bg-gray-200 text-gray-700 px-4 py-2 rounded-full font-semibold">팀 리더</button>
+                        <button data-role="contributor" class="role-selector bg-gray-200 text-gray-700 px-4 py-2 rounded-full font-semibold">일반 팀원</button>
+                        <button data-role="viewer" class="role-selector bg-gray-200 text-gray-700 px-4 py-2 rounded-full font-semibold">외부 자문위원</button>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 items-start">
+                        <div id="folder-structure-visual" class="bg-gray-50 p-4 rounded-lg">
+                            <p class="font-semibold folder-icon">[프로젝트] 2025 퀀텀 런칭</p>
+                            <ul class="ml-4 mt-2 space-y-2">
+                                <li><div data-folder="meetings" class="folder p-3 rounded-md border-l-4 folder-icon">00_회의 및 커뮤니케이션</div></li>
+                                <li><div data-folder="planning" class="folder p-3 rounded-md border-l-4 folder-icon">01_기획 및 리서치</div></li>
+                                <li><div data-folder="design" class="folder p-3 rounded-md border-l-4 folder-icon">02_디자인 및 콘텐츠</div></li>
+                                <li><div data-folder="dev" class="folder p-3 rounded-md border-l-4 folder-icon">03_개발</div></li>
+                                <li><div data-folder="marketing" class="folder p-3 rounded-md border-l-4 folder-icon">04_영업 및 마케팅</div></li>
+                                <li><div data-folder="contracts" class="folder p-3 rounded-md border-l-4 folder-icon">05_계약 및 예산</div></li>
+                            </ul>
+                        </div>
+                        <div id="role-description" class="bg-gray-100 p-6 rounded-lg h-full">
+                            <!-- Description will be injected here by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 4: Plan -->
+            <section id="plan" class="content-section fade-in">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-blue-700 mb-8">실행 계획 및 기대 효과</h2>
+                    
+                    <h3 class="text-xl font-semibold mb-4">가. 단계적 도입 및 확산</h3>
+                    <div class="relative pl-6">
+                        <div class="absolute left-0 top-0 bottom-0 w-0.5 bg-gray-300"></div>
+                        <div class="relative mb-8">
+                            <div class="absolute -left-[34px] top-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">1</div>
+                            <h4 class="font-bold text-lg">1단계 (2025년 8월)</h4>
+                            <p class="text-gray-600">신규 프로젝트 및 팀 공유 드라이브에 가이드라인 의무 적용.</p>
+                        </div>
+                        <div class="relative mb-8">
+                            <div class="absolute -left-[34px] top-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">2</div>
+                            <h4 class="font-bold text-lg">2단계 (2025년 9월)</h4>
+                            <p class="text-gray-600">전사 가이드라인 배포 및 기존 드라이브의 점진적 전환 권고.</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute -left-[34px] top-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">3</div>
+                            <h4 class="font-bold text-lg">3단계 (상시)</h4>
+                            <p class="text-gray-600">정기적인 교육 및 모니터링을 통한 지속적 개선.</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold mt-12 mb-4">나. 기대 효과</h3>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                        <div class="bg-gray-100 p-6 rounded-lg">
+                            <div class="text-4xl mb-2">🚀</div>
+                            <h4 class="font-bold text-lg">생산성 향상</h4>
+                            <p class="text-sm text-gray-600">자료 검색 시간 단축</p>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-lg">
+                            <div class="text-4xl mb-2">🛡️</div>
+                            <h4 class="font-bold text-lg">보안 강화</h4>
+                            <p class="text-sm text-gray-600">정보 유출 및 훼손 방지</p>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-lg">
+                            <div class="text-4xl mb-2">🤝</div>
+                            <h4 class="font-bold text-lg">협업 증대</h4>
+                            <p class="text-sm text-gray-600">원활한 정보 공유</p>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-lg">
+                            <div class="text-4xl mb-2">📚</div>
+                            <h4 class="font-bold text-lg">자산 축적</h4>
+                            <p class="text-sm text-gray-600">체계적인 관리</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+            const mainContent = document.getElementById('main-content');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.dataset.target;
+
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    const newSection = document.getElementById(targetId);
+                    newSection.classList.add('active');
+                    mainContent.classList.remove('fade-in');
+                    void mainContent.offsetWidth; 
+                    mainContent.classList.add('fade-in');
+                });
+            });
+
+            // Filename generator
+            const docTypeInput = document.getElementById('doc-type');
+            const docTitleInput = document.getElementById('doc-title');
+            const docVersionInput = document.getElementById('doc-version');
+            const filenameOutput = document.getElementById('generated-filename');
+
+            function generateFilename() {
+                const date = new Date();
+                const yyyy = date.getFullYear();
+                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                const dd = String(date.getDate()).padStart(2, '0');
+                const dateString = `${yyyy}${mm}${dd}`;
+                
+                const docType = docTypeInput.value || '문서종류';
+                const docTitle = docTitleInput.value || '제목';
+                const docVersion = docVersionInput.value || '버전';
+
+                filenameOutput.textContent = `${dateString}_${docType}_${docTitle}_${docVersion}.docx`;
+            }
+
+            [docTypeInput, docTitleInput, docVersionInput].forEach(input => {
+                input.addEventListener('input', generateFilename);
+            });
+            generateFilename();
+
+            // Security simulation
+            const roleSelectors = document.querySelectorAll('.role-selector');
+            const folderElements = document.querySelectorAll('#folder-structure-visual .folder');
+            const roleDescriptionEl = document.getElementById('role-description');
+
+            const roles = {
+                manager: {
+                    name: "프로젝트 관리자 (Manager)",
+                    description: "모든 폴더에 대한 전체 권한을 가집니다. 멤버를 관리하고, 폴더 구조를 변경하며, 민감 정보 폴더에도 접근할 수 있습니다. 공유 드라이브의 모든 기능을 제어합니다.",
+                    permissions: {
+                        meetings: 'accessible',
+                        planning: 'accessible',
+                        design: 'accessible',
+                        dev: 'accessible',
+                        marketing: 'accessible',
+                        contracts: 'accessible'
+                    }
+                },
+                content_manager: {
+                    name: "팀 리더 (Content Manager)",
+                    description: "자신이 담당하는 업무 폴더 내에서 파일을 추가, 수정, 삭제할 수 있습니다. 단, 민감 정보가 담긴 '계약 및 예산' 폴더에는 접근할 수 없습니다.",
+                    permissions: {
+                        meetings: 'accessible',
+                        planning: 'accessible',
+                        design: 'accessible',
+                        dev: 'accessible',
+                        marketing: 'accessible',
+                        contracts: 'restricted'
+                    }
+                },
+                contributor: {
+                    name: "일반 팀원 (Contributor)",
+                    description: "업무에 필요한 파일을 추가하고 수정할 수 있지만, 실수로 인한 삭제를 방지하기 위해 파일/폴더 삭제 권한은 없습니다. '계약 및 예산' 폴더는 접근이 제한됩니다.",
+                    permissions: {
+                        meetings: 'contributor',
+                        planning: 'contributor',
+                        design: 'contributor',
+                        dev: 'contributor',
+                        marketing: 'contributor',
+                        contracts: 'restricted'
+                    }
+                },
+                viewer: {
+                    name: "외부 자문위원 (Viewer)",
+                    description: "모든 업무 내용을 열람하고 다운로드할 수 있지만, 수정이나 댓글 작성은 할 수 없습니다. 오직 읽기 전용 권한을 가집니다. '계약 및 예산' 폴더는 당연히 접근이 제한됩니다.",
+                    permissions: {
+                        meetings: 'restricted',
+                        planning: 'restricted',
+                        design: 'restricted',
+                        dev: 'restricted',
+                        marketing: 'restricted',
+                        contracts: 'restricted'
+                    }
+                }
+            };
+            
+            function updateSecurityVisual(role) {
+                const roleData = roles[role];
+                
+                roleDescriptionEl.innerHTML = `
+                    <h4 class="font-bold text-lg mb-2 text-gray-900">${roleData.name}</h4>
+                    <p class="text-gray-700">${roleData.description}</p>
+                    <div class="mt-4 space-y-2 text-sm">
+                        <div class="flex items-center"><div class="w-4 h-4 rounded-full bg-blue-200 border border-blue-500 mr-2"></div> 전체 권한 (읽기/쓰기/삭제)</div>
+                        <div class="flex items-center"><div class="w-4 h-4 rounded-full bg-green-200 border border-green-500 mr-2"></div> 참여 권한 (읽기/쓰기)</div>
+                        <div class="flex items-center"><div class="w-4 h-4 rounded-full bg-red-200 border border-red-500 mr-2"></div> 접근 제한 (읽기 전용 또는 접근 불가)</div>
+                    </div>
+                `;
+                roleDescriptionEl.classList.remove('fade-in');
+                void roleDescriptionEl.offsetWidth;
+                roleDescriptionEl.classList.add('fade-in');
+
+
+                folderElements.forEach(folderEl => {
+                    const folderId = folderEl.dataset.folder;
+                    const permission = roleData.permissions[folderId];
+                    
+                    folderEl.classList.remove('folder-accessible', 'folder-contributor', 'folder-restricted');
+                    
+                    if (permission === 'accessible') {
+                        folderEl.classList.add('folder-accessible');
+                    } else if (permission === 'contributor') {
+                        folderEl.classList.add('folder-contributor');
+                    } else {
+                        folderEl.classList.add('folder-restricted');
+                    }
+                });
+
+                roleSelectors.forEach(btn => {
+                    if (btn.dataset.role === role) {
+                        btn.classList.add('bg-blue-600', 'text-white');
+                        btn.classList.remove('bg-gray-200', 'text-gray-700');
+                    } else {
+                        btn.classList.remove('bg-blue-600', 'text-white');
+                        btn.classList.add('bg-gray-200', 'text-gray-700');
+                    }
+                });
+            }
+
+            roleSelectors.forEach(button => {
+                button.addEventListener('click', () => {
+                    updateSecurityVisual(button.dataset.role);
+                });
+            });
+
+            updateSecurityVisual('manager');
+        });
+    </script>
+</body>
+</html>
